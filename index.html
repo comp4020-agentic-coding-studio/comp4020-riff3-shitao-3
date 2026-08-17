@@ -14,6 +14,27 @@
     <header>
       <nav aria-label="Primary">
         <a class="brand" href="./">一畫</a>
+        <div class="music-widget">
+          <button
+            type="button"
+            id="music-toggle"
+            data-testid="music-toggle"
+            aria-pressed="false"
+            aria-label="Play background music"
+          >
+            <span class="music-icon" aria-hidden="true">♪</span>
+          </button>
+          <div class="music-player" data-testid="music-player" aria-label="Now playing" hidden>
+            <span class="music-player-seal" lang="zh" aria-hidden="true">音</span>
+            <div class="music-player-info">
+              <p class="music-player-track">Yīhuà Ambient Study</p>
+              <p class="music-player-sub">a generative ink-wash drone, playing live</p>
+            </div>
+            <span class="music-player-bars" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </span>
+          </div>
+        </div>
       </nav>
     </header>
     <main>

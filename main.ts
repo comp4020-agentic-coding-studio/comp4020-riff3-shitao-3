@@ -5,6 +5,8 @@
 // every draw call is guarded — the DOM state (status text, stroke count)
 // still updates without it, which is what the spec tests exercise.
 
+import "./music";
+
 type Point = { x: number; y: number; t: number };
 
 const canvas = document.querySelector<HTMLCanvasElement>(
