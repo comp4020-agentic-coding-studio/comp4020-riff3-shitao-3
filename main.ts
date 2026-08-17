@@ -21,6 +21,9 @@ const slider = document.querySelector<HTMLInputElement>(
 const clearButton = document.querySelector<HTMLButtonElement>(
   '[data-testid="clear-button"]',
 );
+const brushSelect = document.querySelector<HTMLSelectElement>(
+  '[data-testid="brush-select"]',
+);
 const status = document.querySelector<HTMLElement>(
   '[data-testid="stroke-status"]',
 );
@@ -35,10 +38,13 @@ const MIN_OPACITY = 0.18;
 // px/ms beyond which a stroke is "as dry as it gets"
 const FAST_REFERENCE_SPEED = 1.4;
 
+type BrushKind = "round" | "flat" | "dry";
+
 let strokeCount = 0;
 let currentStroke: Point[] = [];
 let pooling: { x: number; y: number; since: number } | null = null;
 let strokeDidPool = false;
+let currentBrush: BrushKind = "round";
 
 function widthForSpeed(speedPxPerMs: number): number {
   const t = Math.min(speedPxPerMs / FAST_REFERENCE_SPEED, 1);
@@ -59,19 +65,46 @@ function classify(avgSpeed: number, pooled: boolean): string {
   return "swift and dry — the ink barely touched the paper";
 }
 
+// Every brush shares the same speed-driven width/opacity physics from
+// widthForSpeed/opacityForSpeed — brush choice changes how that width is
+// laid onto the canvas (cap shape, single line vs. split bristles), not
+// what drives it.
 function drawSegment(
   from: Point,
   to: Point,
   targetCtx: CanvasRenderingContext2D | null = ctx,
+  brush: BrushKind = currentBrush,
 ): void {
   if (!targetCtx) return;
   const dt = Math.max(to.t - from.t, 1);
   const dist = Math.hypot(to.x - from.x, to.y - from.y);
   const speed = dist / dt;
-  targetCtx.lineCap = "round";
-  targetCtx.lineJoin = "round";
-  targetCtx.lineWidth = widthForSpeed(speed);
-  targetCtx.strokeStyle = `rgba(26, 22, 20, ${opacityForSpeed(speed)})`;
+  const width = widthForSpeed(speed);
+  const opacity = opacityForSpeed(speed);
+
+  if (brush === "dry") {
+    const strands = 3;
+    const angle = Math.atan2(to.y - from.y, to.x - from.x) + Math.PI / 2;
+    const nx = Math.cos(angle);
+    const ny = Math.sin(angle);
+    targetCtx.lineCap = "round";
+    targetCtx.lineJoin = "round";
+    for (let i = 0; i < strands; i++) {
+      const offset = (i - (strands - 1) / 2) * (width * 0.24);
+      targetCtx.lineWidth = Math.max(width / strands, 0.6);
+      targetCtx.strokeStyle = `rgba(26, 22, 20, ${opacity * (0.5 + 0.18 * i)})`;
+      targetCtx.beginPath();
+      targetCtx.moveTo(from.x + nx * offset, from.y + ny * offset);
+      targetCtx.lineTo(to.x + nx * offset, to.y + ny * offset);
+      targetCtx.stroke();
+    }
+    return;
+  }
+
+  targetCtx.lineCap = brush === "flat" ? "square" : "round";
+  targetCtx.lineJoin = brush === "flat" ? "miter" : "round";
+  targetCtx.lineWidth = brush === "flat" ? width * 0.8 : width;
+  targetCtx.strokeStyle = `rgba(26, 22, 20, ${opacity})`;
   targetCtx.beginPath();
   targetCtx.moveTo(from.x, from.y);
   targetCtx.lineTo(to.x, to.y);
@@ -151,6 +184,18 @@ if (canvas) {
 
   canvas.addEventListener("pointerup", endStroke);
   canvas.addEventListener("pointercancel", endStroke);
+}
+
+if (brushSelect) {
+  brushSelect.addEventListener("change", () => {
+    if (
+      brushSelect.value === "round" ||
+      brushSelect.value === "flat" ||
+      brushSelect.value === "dry"
+    ) {
+      currentBrush = brushSelect.value;
+    }
+  });
 }
 
 if (clearButton && canvas) {
