@@ -10,6 +10,9 @@ type Point = { x: number; y: number; t: number };
 const canvas = document.querySelector<HTMLCanvasElement>(
   '[data-testid="brush-canvas"]',
 );
+const demoCanvas = document.querySelector<HTMLCanvasElement>(
+  '[data-testid="demo-canvas"]',
+);
 const slider = document.querySelector<HTMLInputElement>(
   '[data-testid="speed-slider"]',
 );
@@ -21,6 +24,7 @@ const status = document.querySelector<HTMLElement>(
 );
 
 const ctx = canvas?.getContext("2d") ?? null;
+const demoCtx = demoCanvas?.getContext("2d") ?? null;
 
 const MIN_WIDTH = 2;
 const MAX_WIDTH = 26;
@@ -53,19 +57,23 @@ function classify(avgSpeed: number, pooled: boolean): string {
   return "swift and dry — the ink barely touched the paper";
 }
 
-function drawSegment(from: Point, to: Point): void {
-  if (!ctx) return;
+function drawSegment(
+  from: Point,
+  to: Point,
+  targetCtx: CanvasRenderingContext2D | null = ctx,
+): void {
+  if (!targetCtx) return;
   const dt = Math.max(to.t - from.t, 1);
   const dist = Math.hypot(to.x - from.x, to.y - from.y);
   const speed = dist / dt;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.lineWidth = widthForSpeed(speed);
-  ctx.strokeStyle = `rgba(26, 22, 20, ${opacityForSpeed(speed)})`;
-  ctx.beginPath();
-  ctx.moveTo(from.x, from.y);
-  ctx.lineTo(to.x, to.y);
-  ctx.stroke();
+  targetCtx.lineCap = "round";
+  targetCtx.lineJoin = "round";
+  targetCtx.lineWidth = widthForSpeed(speed);
+  targetCtx.strokeStyle = `rgba(26, 22, 20, ${opacityForSpeed(speed)})`;
+  targetCtx.beginPath();
+  targetCtx.moveTo(from.x, from.y);
+  targetCtx.lineTo(to.x, to.y);
+  targetCtx.stroke();
 }
 
 function poolAt(x: number, y: number, radius: number): void {
@@ -146,15 +154,23 @@ if (canvas) {
 if (clearButton && canvas) {
   clearButton.addEventListener("click", () => {
     if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (demoCtx && demoCanvas) {
+      demoCtx.clearRect(0, 0, demoCanvas.width, demoCanvas.height);
+    }
     if (status) status.textContent = "Canvas cleared — draw another stroke.";
   });
 }
 
 // The demo stroke traces a fixed S-curve at a constant speed set by the
 // slider, so a keyboard-only visitor feels the same width/opacity physics
-// without ever touching a pointer.
+// without ever touching a pointer. It draws onto its own overlay canvas
+// (demoCanvas), stacked on top of the drawable one, so replaying it never
+// erases ink the visitor drew themselves — only the clear button does that.
 if (slider && canvas) {
   slider.addEventListener("input", () => {
+    if (demoCtx && demoCanvas) {
+      demoCtx.clearRect(0, 0, demoCanvas.width, demoCanvas.height);
+    }
     const speedFraction = Number(slider.value) / 100;
     const speed = speedFraction * FAST_REFERENCE_SPEED * 1.1;
     const width = canvas.clientWidth || 600;
@@ -182,9 +198,9 @@ if (slider && canvas) {
       const dist = Math.hypot(point.x - prev.x, point.y - prev.y);
       point.t = prev.t + Math.max(dist / safeSpeed, 1);
     }
-    if (ctx) {
+    if (demoCtx) {
       for (let i = 1; i < path.length; i++) {
-        drawSegment(path[i - 1]!, path[i]!);
+        drawSegment(path[i - 1]!, path[i]!, demoCtx);
       }
     }
     finishStroke(path, false);
@@ -198,6 +214,13 @@ function resizeCanvas(): void {
   const displayHeight = canvas.clientHeight || 260;
   const targetWidth = Math.round(displayWidth * ratio);
   const targetHeight = Math.round(displayHeight * ratio);
+
+  if (demoCanvas && demoCtx) {
+    demoCanvas.width = targetWidth;
+    demoCanvas.height = targetHeight;
+    demoCtx.scale(ratio, ratio);
+  }
+
   if (canvas.width === targetWidth && canvas.height === targetHeight) return;
 
   const previous = ctx?.getImageData(0, 0, canvas.width, canvas.height) ?? null;

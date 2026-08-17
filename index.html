@@ -17,6 +17,18 @@
       </nav>
     </header>
     <main>
+      <figure class="portrait">
+        <img
+          src="./shitao-portrait.jpg"
+          alt="Detail from Shitao's 1674 handscroll Master Shi Planting Pines, showing the monk-painter's self-portrait in ink and light colour."
+          width="700"
+          height="771"
+        />
+        <figcaption>
+          Shitao, self-portrait detail from <cite>Master Shi Planting
+          Pines</cite>, 1674 — National Palace Museum, Taipei.
+        </figcaption>
+      </figure>
       <h1>一畫 <span lang="zh">— yīhuà</span> — the single brushstroke</h1>
       <p class="lede">
         In 1710 the monk-painter Shitao wrote that a single brushstroke
@@ -33,12 +45,18 @@
           and it runs dry — thin, pale, torn. There is no separate "line
           weight" tool: speed alone is the whole instrument.
         </p>
-        <canvas
-          data-testid="brush-canvas"
-          tabindex="0"
-          role="img"
-          aria-label="Ink brush canvas. Drag with a mouse or finger to draw. Use the speed slider below for a keyboard-operable demo stroke."
-        ></canvas>
+        <div class="canvas-stack">
+          <canvas
+            data-testid="brush-canvas"
+            tabindex="0"
+            role="img"
+            aria-label="Ink brush canvas. Drag with a mouse or finger to draw. Use the speed slider below for a keyboard-operable demo stroke."
+          ></canvas>
+          <canvas
+            data-testid="demo-canvas"
+            aria-hidden="true"
+          ></canvas>
+        </div>
         <div class="controls">
           <div class="control">
             <label for="speed-slider">Demo stroke speed</label>
@@ -68,6 +86,12 @@
         </p>
       </section>
 
+      <div class="brush-divider" role="presentation">
+        <svg viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 18 Q 50 2, 100 14 T 198 8" />
+        </svg>
+      </div>
+
       <section aria-labelledby="idea-heading">
         <h2 id="idea-heading">What the stroke is doing</h2>
         <p>
@@ -77,38 +101,55 @@
           rendered "the holistic brushstroke" — the root every later chapter
           builds from. It works on two levels at once.
         </p>
-        <p>
-          The <strong>practical</strong> level is exactly what you just felt:
-          a complete design begins and finishes with one stroke, and its
-          character — dry or saturated, swift or measured — is set by
-          nothing but how the hand moves, not by a separate technique bolted
-          on afterward.
-        </p>
-        <p>
-          The <strong>metaphysical</strong> level is the claim underneath
-          it: that "myriad strokes are reunited in oneness" through the
-          painter's hand and mind, and that this single, primal line is
-          where painting joins the painter's own nature to the nature of
-          things. Shitao's contemporaries were absorbed in copying the
-          perfected "methods" of past masters. He answered them with what
-          he called
-          <a href="#no-method">no-method</a> — a method built from the
-          brushstroke itself, before any rule exists to imitate.
-        </p>
+        <div class="concept-grid">
+          <div class="concept-card">
+            <span class="concept-glyph" lang="zh" aria-hidden="true">手</span>
+            <h3>Practical</h3>
+            <p>
+              Exactly what you just felt: a complete design begins and
+              finishes with one stroke, and its character — dry or
+              saturated, swift or measured — is set by nothing but how the
+              hand moves, not by a separate technique bolted on afterward.
+            </p>
+          </div>
+          <div class="concept-card">
+            <span class="concept-glyph" lang="zh" aria-hidden="true">心</span>
+            <h3>Metaphysical</h3>
+            <p>
+              The claim underneath it: that "myriad strokes are reunited in
+              oneness" through the painter's hand and mind, where a single,
+              primal line joins the painter's own nature to the nature of
+              things. Shitao's contemporaries copied the perfected
+              "methods" of past masters; he answered with
+              <a href="#no-method">no-method</a> — a method built from the
+              brushstroke itself, before any rule exists to imitate.
+            </p>
+          </div>
+        </div>
       </section>
+
+      <div class="brush-divider" role="presentation">
+        <svg viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 8 Q 50 22, 100 10 T 198 16" />
+        </svg>
+      </div>
 
       <section aria-labelledby="no-method-heading" id="no-method">
         <h2 id="no-method-heading">The method of no-method</h2>
+        <blockquote class="seal-quote">
+          <p lang="zh">无法而法，乃为至法</p>
+          <p class="translation"><em>The method of no method is the perfect method.</em></p>
+        </blockquote>
         <p>
-          "无法而法, 乃为至法" — <em>the method of no method is the perfect
-          method.</em> Shitao didn't mean painting without discipline; he
-          meant that discipline copied from someone else's rulebook stands
-          between you and the stroke, and the stroke is the only teacher
-          that was ever necessary. Every mark you drew above already knew
-          how to be fast or slow, dry or drowned in ink — you didn't consult
-          a rule to make it so.
+          Shitao didn't mean painting without discipline; he meant that
+          discipline copied from someone else's rulebook stands between you
+          and the stroke, and the stroke is the only teacher that was ever
+          necessary. Every mark you drew above already knew how to be fast
+          or slow, dry or drowned in ink — you didn't consult a rule to make
+          it so.
         </p>
         <p class="prompt">
+          <span class="prompt-glyph" aria-hidden="true">✎</span>
           Try it once more: draw a full circle without lifting the brush,
           then draw your name as fast as you can. Same tool, same hand, two
           completely different strokes — and no rule told either one what to
